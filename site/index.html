@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Jaguariúna</title>
+<meta name="claude:search" content="Site cívico que mostra, só com dados oficiais da Câmara Municipal, o que cada vereador faz: presença nas sessões, propostas apresentadas e como votou. O visitante toca numa cadeira do plenário desenhado em semicírculo e abre a ficha do vereador, com links para cada documento oficial. Parecido com um painel de transparência legislativa ou um observatório da Câmara.">
+<meta name="description" content="O que cada vereador de Jaguariúna faz: presença, propostas e votos, só com dados oficiais da Câmara Municipal.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: aviso público claro e neutro, como o quadro de editais da Câmara, sem opinião.
+   IDEA: o plenário — 13 cadeiras em semicírculo; cada cadeira é a porta para a ficha.
+   PICTURE: semicírculo de cadeiras com as iniciais, tocável.
+   COLOUR and TYPE: branco, tinta escura, azul institucional dominante, framboesa só para marcar votações divididas; Atkinson Hyperlegible.
+   LAYOUT: faixa azul de cabeçalho, plenário + 3 números, lista de vereadores, votações divididas, método. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1420);--ink:light-dark(#16202b,#e6ecf3);--mut:light-dark(#55626f,#9fb0c2);--az:light-dark(#1d4e89,#7fb0ec);--azf:light-dark(#1d4e89,#132a47);--pal:light-dark(#eef3f9,#152131);--lin:light-dark(#d5dee8,#26364a);--ac:light-dark(#b4235a,#f07aa5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}h2{font-size:clamp(26px,4vw,34px)}h3{font-size:20px}
+a{color:var(--az)}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.mut{color:var(--mut)}.small{font-size:14px}
+.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--lin);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn[aria-pressed=true]{background:var(--az);color:var(--bg);border-color:var(--az)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--azf);color:#fff}header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding:14px max(5vw,16px)}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}header nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}header nav a{font-weight:400;font-size:15px;text-decoration:underline}
+</style>
+<header><div class="wrap" style="padding:0;max-width:none"><div class="wrap" style="width:100%"><a href="#inicio">Radar Jaguariúna</a><nav><a href="#inicio">Vereadores</a><a href="#divididas">Votações divididas</a><a href="#metodo">De onde vêm os dados</a></nav></div></div></header>
+
+<main id="app"><p class="band">Carregando os dados oficiais…</p></main>
+
+<style>
+.hero{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.hero h1{font-size:clamp(32px,5vw,48px)}
+.plen{position:relative;width:100%;max-width:720px;margin:0 auto}.plen svg{width:100%;height:auto;display:block}
+.seat{cursor:pointer}.seat circle{fill:var(--pal);stroke:var(--az);stroke-width:2.5;transition:fill .15s}.seat:hover circle,.seat:focus circle{fill:var(--az)}.seat:hover text,.seat:focus text{fill:var(--bg)}
+.seat text{fill:var(--az);font:700 18px "Atkinson Hyperlegible",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}.seat .nm{fill:var(--ink);font-weight:400;font-size:16px}.seat:hover .nm,.seat:focus .nm{fill:var(--ink)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.num{border-top:3px solid var(--az);padding-top:10px}.num b{display:block;font-size:clamp(30px,5vw,40px);line-height:1}.num a{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
+.card{display:block;border:1px solid var(--lin);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--ink);background:var(--bg)}.card:hover{border-color:var(--az)}
+.card strong{font-size:19px;color:var(--az)}.card .row{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:15px}.card .row span b{font-size:18px}
+.dv{border-top:1px solid var(--lin);padding:16px 0}.dv .pl{font-weight:700;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{font-size:14px;border-radius:99px;padding:3px 10px;border:1px solid var(--lin);white-space:nowrap}
+.chip.nao{border-color:var(--ac);color:var(--ac);font-weight:700}.chip.abst{border-style:dashed}.chip.sem{color:var(--mut)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--ac);border:1px solid var(--ac);border-radius:6px;padding:1px 7px;margin-left:6px}
+</style>
+
+<style>
+.ficha h1{font-size:clamp(32px,5vw,46px);margin-bottom:4px}
+.sec{border-top:1px solid var(--lin);margin-top:28px;padding-top:24px}
+.big{font-size:clamp(28px,5vw,40px);font-weight:700;line-height:1.1}
+.bar{height:14px;background:var(--pal);border-radius:7px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--az)}
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.tipo{background:var(--pal);border-radius:12px;padding:12px 14px}.tipo b{font-size:28px;display:block;line-height:1.1}.tipo span{font-size:15px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ctrl input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--lin);background:var(--bg);color:var(--ink);flex:1 1 240px}
+.it{border-top:1px solid var(--lin);padding:12px 0}.it .t{font-weight:700}.it p{margin:4px 0}
+ul.aus{padding-left:20px}ul.aus li{margin:6px 0}
+.vt{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.vt div{border-left:3px solid var(--az);padding-left:10px}.vt b{font-size:26px;display:block}
+.nota{background:var(--pal);border-radius:12px;padding:12px 16px;font-size:15px;margin:12px 0}
+</style>
+
+<style>
+.met ol,.met ul{padding-left:22px}.met li{margin:6px 0}
+footer{border-top:1px solid var(--lin);font-size:15px}
+</style>
+<footer class="band"><div class="wrap mut" id="rodape">Dados oficiais da Câmara Municipal de Jaguariúna. Este site não é da Câmara e não dá nota nem opinião.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('pt-BR');
+const dt=s=>{const[a,m,d]=String(s).split('-');return d?`${d}/${m}/${a}`:s};
+const CAT={indicacao:['Indicações','Pedidos de melhoria à Prefeitura, como tapa-buraco, lombada ou iluminação.'],requerimento:['Requerimentos','Pedidos de informação ou cobranças à Prefeitura e a outros órgãos.'],mocao:['Moções','Homenagens, parabéns, pesar ou manifestações da Câmara.'],projeto:['Projetos','Propostas de lei, decreto, resolução ou mudança na Lei Orgânica.']};
+const VOTO={sim:'Sim',nao:'Não',abstencao:'Abstenção',sem_voto:'Sem voto registrado',nao_votou_presidente:'Presidente (não vota)'};
+const VCL={nao:'nao',abstencao:'abst',sem_voto:'sem',nao_votou_presidente:'sem'};
+let D,V={},estado={};
+
+const iniciais=n=>n.replace(/^Dr\.\s*/,'').split(/\s+/).filter(w=>w.length>2||/^[A-ZÉÍ]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+function plenario(){
+  // nomes mais longos nas fileiras de fora, onde há mais espaço entre as cadeiras
+  const vs=[...D.vereadores].sort((a,b)=>b.apelido.length-a.apelido.length), W=660, H=470, cx=W/2, cy=385;
+  const pos=[];const filas=[[5,285],[4,195],[4,108]];
+  for(const[q,r] of filas){for(let i=0;i<q;i++){const a=Math.PI*(15+150*i/(q-1))/180;pos.push([cx-r*Math.cos(a),cy-r*Math.sin(a)])}}
+  const linhas=n=>{const p=n.split(' ');if(n.length<=13||p.length<2)return[n];const m=Math.ceil(p.length/2);return[p.slice(0,m).join(' '),p.slice(m).join(' ')]};
+  return `<div class="plen"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Plenário com os 13 vereadores. Toque numa cadeira para abrir a ficha.">
+  <rect x="${cx-80}" y="${H-46}" width="160" height="38" rx="8" fill="var(--azf)"/><text x="${cx}" y="${H-27}" fill="#fff" font-size="17" text-anchor="middle" dominant-baseline="central" font-family="Atkinson Hyperlegible,sans-serif">Mesa</text>
+  ${vs.map((v,i)=>{const[x,y]=pos[i];return `<a class="seat" href="#${esc(v.slug)}" aria-label="${esc(v.apelido)}, ${esc(v.partido)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="27"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(iniciais(v.apelido))}</text>${(L=>L.map((l,j)=>`<text class="nm" x="${x.toFixed(1)}" y="${(i<5?y-42-(L.length-1-j)*18:y+42+j*18).toFixed(1)}">${esc(l)}</text>`).join(''))(linhas(v.apelido))}</a>`}).join('')}
+  </svg></div>`;
+}
+
+function inicio(){
+  const T=D.totais, ord=[...D.vereadores].sort((a,b)=>a.apelido.localeCompare(b.apelido,'pt'));
+  return `<section class="band"><div class="wrap hero">
+   <div><h1>O que cada vereador de Jaguariúna faz</h1><p class="mut" style="max-width:62ch;margin:0">Presença, propostas e votos dos 13 vereadores, só com dados oficiais da Câmara Municipal. Cada número tem link para o documento de onde saiu. Toque numa cadeira.</p></div>
+   ${plenario()}
+   <div class="nums">
+    <div class="num"><b>${fmt(T.sessoes)}</b>sessões em ${esc(D.anoPainel)} com relatório de presença <a href="${esc(D.fonte)}/jaguariuna/publicacoes?type=ATA">ver atas oficiais</a></div>
+    <div class="num"><b>${fmt(T.propostas)}</b>propostas apresentadas desde jan/2025 <a href="${esc(D.fonte)}/jaguariuna/vereadores">ver fichas oficiais</a></div>
+    <div class="num"><b>${fmt(T.nominais)}</b>votações nominais em ${esc(D.anoPainel)}, ${fmt(T.divididas)} com voto contrário ou abstenção <a href="#divididas">ver quais</a></div>
+   </div></div></section>
+   <section class="band" style="background:var(--pal)"><div class="wrap"><h2>Os 13 vereadores</h2><p class="mut" style="margin:0">Em ordem alfabética, com o nome usado no painel da Câmara.</p>
+   <div class="grid">${ord.map(v=>`<a class="card" href="#${esc(v.slug)}"><strong>${esc(v.apelido)}</strong> <span class="mut small">${esc(v.partido)}</span><div class="mut small">${esc(v.nome)}</div>
+    <div class="row"><span><b>${v.pres.presente}</b> de ${v.pres.sessoes} chamadas de abertura</span><span><b>${fmt(v.props.length)}</b> propostas</span></div></a>`).join('')}</div></div></section>
+   ${divididas()}${metodo()}`;
+}
+
+function chipVoto(sl,v){const c=VCL[v]||'';return `<span class="chip ${c}">${esc(V[sl]?.apelido||sl)}: ${esc(VOTO[v]||v)}</span>`}
+
+function divididas(so){
+  const lst=D.divididas.filter(x=>!so||x.votos[so]);
+  return `<section class="band" id="divididas"><div class="wrap"><h2>Votações em que a Câmara se dividiu</h2>
+  <p class="mut" style="max-width:66ch">Das ${fmt(D.totais.nominais)} votações nominais de ${esc(D.anoPainel)}, estas tiveram pelo menos um voto "não" ou abstenção. Nas demais, todos os que votaram votaram "sim". Em vetos, "sim" e "não" dependem do que foi perguntado; leia a ata.</p>
+  ${lst.map(x=>`<div class="dv"><div class="mut small">${dt(x.data)} · <a href="${esc(x.url)}">${esc(x.sessao)}</a></div>
+   <h3 style="margin:4px 0">${esc(x.desc)}</h3>${x.ementa?`<p style="margin:4px 0">${esc(x.ementa)}</p>`:''}
+   <div class="small mut">Autoria: ${esc(x.proponente||'não informada')}</div>
+   <div style="margin-top:6px"><span class="pl">${esc(x.res||'')} · ${x.sim} sim, ${x.nao} não${x.abst?`, ${x.abst} abstenção`:''}</span></div>
+   <div class="chips">${Object.entries(x.votos).sort((a,b)=>(a[1]==='sim')-(b[1]==='sim')).map(([s,v])=>chipVoto(s,v)).join('')}</div></div>`).join('')}
+  </div></section>`;
+}
+
+function ficha(v){
+  const P=v.pres, Vt=v.votos, pct=P.sessoes?Math.round(100*P.presente/P.sessoes):0;
+  const cont={};for(const id of v.props){const c=D.propostas[id][0];cont[c]=(cont[c]||0)+1}
+  return `<section class="band ficha"><div class="wrap">
+   <p class="small"><a href="#inicio">← Todos os vereadores</a></p>
+   <h1>${esc(v.apelido)}</h1><p class="mut" style="margin:0">${esc(v.nome)} · ${esc(v.partido)}</p>
+   <p class="small">${v.email?`Contato do gabinete: <a href="mailto:${esc(v.email)}">${esc(v.email)}</a> · `:''}<a href="${esc(v.ficha)}">Ficha oficial na Câmara</a></p>
+   ${Vt.presid?`<div class="nota">É o presidente da Câmara. No painel, o presidente aparece como "não vota" na maioria das votações.</div>`:''}
+
+   <div class="sec"><h2>Presença em ${esc(D.anoPainel)}</h2>
+    <div class="big">${P.presente} de ${P.sessoes} sessões</div><div class="mut">presente na chamada de abertura (${pct}%)</div>
+    <div class="bar" role="img" aria-label="${pct}%"><i style="width:${pct}%"></i></div>
+    ${P.aus.length?`<p>Não respondeu à chamada de abertura em:</p><ul class="aus">${P.aus.map(a=>`<li>${dt(a.data)} · <a href="${esc(a.url)}">${esc(a.sessao)}</a>${a.votouDepois?' <span class="mut">(chegou depois: votou nesta sessão)</span>':''}</li>`).join('')}</ul>`:'<p>Respondeu à chamada de abertura em todas as sessões.</p>'}
+    <div class="nota">A chamada de abertura é o relatório "Presença Regimental" do painel eletrônico, anexado a cada ata. Ausência na chamada não quer dizer falta sem motivo: pode haver licença ou justificativa registrada na ata.</div>
+   </div>
+
+   <div class="sec"><h2>Propostas desde janeiro de 2025</h2>
+    <div class="big">${fmt(v.props.length)} propostas</div>
+    <div class="tipos">${Object.keys(CAT).map(c=>`<div class="tipo"><b>${fmt(cont[c]||0)}</b><strong>${CAT[c][0]}</strong><br><span class="mut">${CAT[c][1]}</span></div>`).join('')}</div>
+    <p class="small mut">Proposta assinada por mais de um vereador conta para cada autor. A ficha oficial da Câmara soma todos os mandatos; aqui contamos só a partir de 01/01/2025.</p>
+    <div class="ctrl" role="group" aria-label="Filtrar por tipo"><button class="btn" data-cat="" aria-pressed="${!estado.cat}">Todas</button>${Object.keys(CAT).map(c=>`<button class="btn" data-cat="${c}" aria-pressed="${estado.cat===c}">${CAT[c][0]}</button>`).join('')}</div>
+    <div class="ctrl"><input id="busca" type="search" placeholder="Buscar por bairro, rua ou assunto" aria-label="Buscar nas propostas" value="${esc(estado.q||'')}"></div>
+    <div id="lista"></div>
+   </div>
+
+   <div class="sec"><h2>Como votou em ${esc(D.anoPainel)}</h2>
+    <p class="mut">Nas ${fmt(Vt.total)} votações nominais registradas pelo painel eletrônico (as secretas não mostram o voto de cada um).</p>
+    <div class="vt"><div><b>${fmt(Vt.sim)}</b>sim</div><div><b>${fmt(Vt.nao)}</b>não</div><div><b>${fmt(Vt.abst)}</b>abstenção</div><div><b>${fmt(Vt.sem+Vt.presid)}</b>${Vt.presid?'sem voto (inclui "não vota" como presidente)':'sem voto registrado'}</div></div>
+    <p class="small mut">"Sem voto registrado" quer dizer que o nome não aparece naquela votação do painel: pode ter saído do plenário, chegado depois ou estar impedido de votar.</p>
+   </div>
+  </div></section>${divididas(v.slug)}`;
+}
+
+function lista(v){
+  const q=(estado.q||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const its=v.props.map(id=>[id,...D.propostas[id]]).filter(([id,c,d,t,r])=>(!estado.cat||c===estado.cat)&&(!q||(t+' '+r).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
+  const n=estado.n||25;
+  $('#lista').innerHTML=`<p class="small mut">${fmt(its.length)} encontradas</p>`+its.slice(0,n).map(([id,c,d,t,r,u])=>{const co=(D.coautoria[id]||[]).filter(s=>s!==v.slug).map(s=>V[s]?.apelido);return `<div class="it"><div class="small mut">${dt(d)} · ${esc(CAT[c][0].slice(0,-1).replace(/õe$/,'ão'))}${co.length?` · junto com ${esc(co.join(', '))}`:''}</div><div class="t">${esc(t)}</div>${r&&r!==t?`<p>${esc(r)}</p>`:''}<a class="small" href="${esc(u)}">Ver documento oficial</a></div>`}).join('')+(its.length>n?`<p><button class="btn" id="mais">Mostrar mais ${fmt(Math.min(25,its.length-n))}</button></p>`:'');
+  const b=$('#mais');if(b)b.onclick=()=>{estado.n=n+25;lista(v)};
+}
+
+function metodo(){
+  const T=D.totais, g=new Date(D.geradoEm);
+  return `<section class="band met" id="metodo" style="background:var(--pal)"><div class="wrap" style="max-width:780px"><h2>De onde vêm os dados</h2>
+  <ul>
+   <li><b>Vereadores e propostas:</b> API pública do site da Câmara (<a href="${esc(D.fonte)}">${esc(D.fonte.replace('https://',''))}</a>), filtrada por autor. Contamos indicações, requerimentos, moções e projetos publicados a partir de 01/01/2025.</li>
+   <li><b>Presença:</b> relatório "Presença Regimental" do painel eletrônico, anexado a cada ata de ${esc(D.anoPainel)}. Usamos a primeira chamada da sessão.</li>
+   <li><b>Votos:</b> relatórios de votação do painel eletrônico anexados às atas. Conferimos se a soma dos votos de cada nome bate com o placar oficial de cada votação; se não bater, o dado não entra.</li>
+   <li><b>O que ainda não está aqui:</b> presença e votos de 2025 (as atas daquele ano são PDFs escaneados, ainda em conferência)${T.semVotacaoTexto.length?` e os votos das sessões de ${T.semVotacaoTexto.map(dt).join(', ')}, que não têm relatório de votação em texto publicado`:''}.</li>
+  </ul>
+  <h3>Regras deste site</h3>
+  <ul><li>Só dado oficial. Nada de print, boato ou reportagem.</li><li>A mesma regra para os 13 vereadores, de todos os partidos.</li><li>Sem nota, ranking ou opinião: só o dado e o link para conferir.</li><li>Só contato público: e-mail institucional do gabinete.</li><li>Dado ausente não é falta: se o registro não existe, o site não acusa ninguém.</li></ul>
+  <h3>Achou um erro?</h3><p>Avise pelo contato do projeto (em breve) com o link do documento oficial. Erros são corrigidos assim que confirmados.</p>
+  <p class="small mut">Atualizado em ${g.toLocaleDateString('pt-BR')} às ${g.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.</p></div></section>`;
+}
+
+function rota(){
+  const h=decodeURIComponent(location.hash.slice(1));const v=V[h];
+  if(v){ if(estado.slug!==h)estado={slug:h}; $('#app').innerHTML=ficha(v); lista(v);
+    document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{estado.cat=b.dataset.cat||null;estado.n=25;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b));lista(v)});
+    $('#busca').oninput=e=>{estado.q=e.target.value;estado.n=25;lista(v)};
+    document.title=v.apelido+' · Radar Jaguariúna'; window.scrollTo(0,0); return;}
+  estado={}; $('#app').innerHTML=inicio(); document.title='Radar Jaguariúna';
+  const alvo=h&&document.getElementById(h); if(alvo)alvo.scrollIntoView(); else window.scrollTo(0,0);
+}
+
+fetch('dados.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{D=j;for(const v of D.vereadores)V[v.slug]=v;rota();addEventListener('hashchange',rota)})
+ .catch(e=>{$('#app').innerHTML=`<p class="band">Não foi possível carregar os dados (${esc(e.message)}). Tente recarregar a página.</p>`});
+}
+</script>
+</body>
+</html>
